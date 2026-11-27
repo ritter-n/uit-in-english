@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Uit in English</title>
-<meta name="description" content="English-friendly concerts, comedy, theatre, talks and film festivals across the Netherlands.">
+<meta name="description" content="English-friendly concerts, comedy, theatre, books and film festivals across the Netherlands.">
 <meta name="theme-color" content="#d7301a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+
 /* VOICE everyday, a night-out planner for internationals
    IDEA a Dutch theatre poster crossed with a strip of ticket stubs
    PICTURE the listing itself: tickets with big hanging dates, grouped by month
@@ -81,23 +82,77 @@ h2{font:800 30px/1 "Big Shoulders Display",Impact,sans-serif;margin:30px 0 12px;
 @media(prefers-reduced-motion:no-preference){.tk{animation:in .25s ease-out both}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 #offline{display:none;background:#141414;color:#fff;font-size:14px;padding:8px max(5vw,16px);text-align:center}
 body.off #offline{display:block}
+
+[hidden]{display:none!important}
+.top{padding:calc(20px + env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) 18px max(5vw,16px,env(safe-area-inset-left,0px))}
+.tabs{width:100%}
+.tabs button{flex:1 1 0;padding:10px 6px}
+.tabs button span{font-size:13px;opacity:.7;margin-left:4px}
+#offline{display:none;background:#141414;color:#fff;font-size:14px;padding:8px 16px;text-align:center}
+body.off #offline{display:block}
+.btn.ghost{background:transparent}
+.btn.on{color:var(--red2);border-color:var(--red2)}
+/* swipe deck */
+.deck{position:relative;height:430px;margin:18px auto 0;max-width:460px}
+.card{position:absolute;inset:0;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 28px #0000001f;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform}
+.card.back{transform:scale(.95) translateY(14px);opacity:.75;pointer-events:none}
+.card .band{background:var(--c);color:#fff;padding:14px 18px;display:flex;align-items:end;justify-content:space-between;gap:12px;border-bottom:3px dashed var(--card)}
+.card .band .d{font:800 54px/.9 "Big Shoulders Display",Impact,sans-serif}
+.card .band .w{font-size:15px;font-weight:600;text-align:right}
+.card .body{padding:16px 18px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.card h3{margin:0;font:800 clamp(28px,7vw,36px)/1.02 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.005em}
+.card .meta{font-size:16px}
+.card .note{font-size:15px;color:var(--mute)}
+.card .grow{flex:1}
+.stamp{position:absolute;top:22px;padding:6px 12px;border:3px solid;border-radius:10px;font:800 30px/1 "Big Shoulders Display",Impact,sans-serif;opacity:0;pointer-events:none;letter-spacing:.04em}
+.stamp.yes{left:18px;color:#16a34a;border-color:#16a34a;transform:rotate(-12deg)}
+.stamp.no{right:18px;color:var(--red);border-color:var(--red);transform:rotate(12deg)}
+.ctrl{display:flex;justify-content:center;align-items:center;gap:18px;margin:18px auto 6px}
+.round{width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px #0000001a;color:var(--ink)}
+.round svg{width:28px;height:28px}
+.round.no{color:var(--red2)}
+.round.yes{color:#16a34a}
+.round.small{width:48px;height:48px}
+.round.small svg{width:20px;height:20px}
+.round:disabled{opacity:.35;cursor:default}
+.blockbtn{display:block;margin:4px auto 0;border:0;background:none;color:var(--mute);font:500 15px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:0 12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.left{text-align:center;color:var(--mute);font-size:14px;margin-top:4px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:14px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100vw - 32px)}
+.toast button{background:none;border:0;color:inherit;font:700 14px Inter,sans-serif;text-decoration:underline;cursor:pointer;min-height:36px}
+.done{text-align:center;padding:40px 16px}
+.done b{display:block;font:800 34px/1 "Big Shoulders Display",Impact,sans-serif;margin-bottom:8px}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px}
+.bchip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 12px;font-size:14px;background:var(--card)}
+.bchip button{border:0;background:var(--soft);color:var(--ink);border-radius:999px;min-height:32px;padding:0 10px;font:600 13px Inter,sans-serif;cursor:pointer}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+body.sw .top p{display:none}
+body.sw .top{padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:12px}
+body.sw h1{font-size:34px}
+body.sw .tally b{font-size:26px}
+body.sw .tally span{font-size:12px}
+body.sw #q,body.sw #venue{display:none}
+body.sw .bar{position:static;padding-block:10px}
+body.sw .bar .in{gap:8px}
+body.sw .deck{margin-top:10px}
+body.sw .ctrl{margin-top:12px}
+@media(prefers-reduced-motion:reduce){.card{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="offline">You're offline. Showing the last saved listings.</div>
 <header class="top"><div class="in">
-  <div><h1>Uit in English</h1><p>Concerts, comedy, plays, candlelight, authors and film festivals across the Netherlands, all enjoyable without Dutch.</p></div>
-  <div class="tally"><div><b id="nUp">0</b><span>upcoming</span></div><div><b id="nWk">0</b><span>next 7 days</span></div><div><b id="nSv">0</b><span>saved</span></div></div>
+  <div><h1>Uit in English</h1><p>Concerts, comedy, theatre, books and film across the Netherlands, all enjoyable without Dutch.</p></div>
+  <div class="tally"><div><b id="nLeft">0</b><span>to swipe</span></div><div><b id="nWk">0</b><span>next 7 days</span></div><div><b id="nSv">0</b><span>starred</span></div></div>
 </div></header>
 
 <div class="bar"><div class="in">
-  <div class="row">
-    <div class="tabs" role="group" aria-label="View">
-      <button id="t-all" data-v="all" aria-pressed="true">Events</button>
-      <button id="t-saved" data-v="saved" aria-pressed="false">Saved</button>
-    </div>
+  <div class="tabs" role="group" aria-label="View">
+    <button id="t-swipe" data-v="swipe" aria-pressed="true">Swipe</button>
+    <button id="t-all" data-v="all" aria-pressed="false">List</button>
+    <button id="t-star" data-v="star" aria-pressed="false">Starred</button>
+    <button id="t-hidden" data-v="hidden" aria-pressed="false">Hidden</button>
   </div>
-  <div class="row">
+  <div class="row" id="filters">
     <input id="q" type="search" placeholder="Search artist, venue, city…" autocomplete="off">
     <select id="city" aria-label="City"></select>
     <select id="venue" aria-label="Venue"></select>
@@ -109,10 +164,11 @@ body.off #offline{display:block}
 </div></div>
 
 <main id="main"><div class="empty">Loading events…</div></main>
+<div id="toast" class="toast" hidden></div>
 
 <script>
 {
-const CATS={music:["Music","#2f5bea"],comedy:["Comedy","#c2410c"],plays:["Plays","#d7301a"],stage:["Musicals & stage shows","#7c3aed"],candlelight:["Candlelight","#a16207"],authors:["Authors & talks","#0f766e"],film:["Film festivals","#3f3f46"]};
+const CATS={music:["Music","#2f5bea"],comedy:["Comedy","#c2410c"],plays:["Plays","#d7301a"],stage:["Musicals & stage shows","#7c3aed"],candlelight:["Candlelight","#a16207"],authors:["Books & literature","#0f766e"],film:["Film festivals","#3f3f46"]};
 const BOOM="https://boomchicago.nl/shows/";
 const ZIG="https://www.ziggodome.nl";
 const TIV="https://www.tivolivredenburg.nl";
@@ -127,18 +183,19 @@ const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const TODAY=iso(new Date());
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
-const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],MOL=["January","February","March","April","May","June","July","August","September","October","November","December"];
-// stable id from title + date + venue, so saved events survive list updates
-const hid=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
+const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],WDL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],MOL=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const HQ=[52.0705,4.3007];
 const GEO={"The Hague":HQ,"Leiden":[52.1601,4.497],"Rotterdam":[51.9244,4.4777],"Haarlem":[52.3874,4.6462],"Amsterdam":[52.3676,4.9041],"Amstelveen":[52.3114,4.8701],"Utrecht":[52.0907,5.1214],"Almere":[52.3508,5.2647],"Breda":[51.5719,4.7683],"Tilburg":[51.5555,5.0913],"Barneveld":[52.14,5.585],"Arnhem":[51.9851,5.8987],"Eindhoven":[51.4416,5.4697],"Zwolle":[52.5168,6.083],"Groningen":[53.2194,6.5665],"Heerlen":[50.8882,5.9795]};
 const km=c=>{const g=GEO[c];if(!g)return 999;const r=x=>x*Math.PI/180;const a=Math.sin(r(g[0]-HQ[0])/2)**2+Math.cos(r(HQ[0]))*Math.cos(r(g[0]))*Math.sin(r(g[1]-HQ[1])/2)**2;return Math.round(12742*Math.asin(Math.sqrt(a)))};
 const gkey=t=>t.toLowerCase().replace(/\s*(with|&)\s*metropole orkest/,"").replace(/[^a-z0-9]+/g," ").trim();
 const near=(a,b)=>km(a.city)-km(b.city)||a.s.localeCompare(b.s);
+const artistOf=e=>(e.a||(e.c==="candlelight"||!e.t.includes(":")?e.t:e.t.split(":")[0])).trim();
+const akey=a=>a.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+
 // Same show at several venues: keep the venue nearest The Hague, list the rest under it.
 function group(rows){
   const by=new Map();
-  rows.forEach(r=>{const k=gkey(r.t);if(!by.has(k))by.set(k,[]);by.get(k).push(r)});
+  rows.forEach(r=>{if(!by.has(r.k))by.set(r.k,[]);by.get(r.k).push(r)});
   const out=[];
   by.forEach(list=>{
     if(new Set(list.map(r=>r.v)).size<2){out.push(...list);return}
@@ -150,22 +207,43 @@ function group(rows){
   return out;
 }
 
-let EV=[],WEEKLY=[],UPDATED="";
-let saved=new Set(store.get("uit.saved",[]));
-const state={view:"all",cat:"",city:"",venue:"",when:"all",q:""};
+// What this phone remembers
+let star=new Set(store.get("uit.star",[])), nope=new Set(store.get("uit.nope",[])), block=store.get("uit.block",{});
+const persist=()=>{store.set("uit.star",[...star]);store.set("uit.nope",[...nope]);store.set("uit.block",block)};
+const undo=[];
+
+let ROWS=[],WEEKLY=[],UPDATED="";
+const state={view:store.get("uit.view","swipe"),cat:"",city:"",venue:"",when:"all",q:""};
 const $=id=>document.getElementById(id);
 
 function toRows(list){
   const out=[];
   list.forEach(e=>{
     if(!e||!e.t||!CATS[e.c])return;
-    const base={t:e.t,c:e.c,tm:e.tm||"",v:e.v||"",city:e.city||"",lang:e.lang||"",note:e.note||"",url:e.url||""};
-    if(Array.isArray(e.dates))e.dates.forEach(d=>out.push({...base,id:hid(e.t+"|"+d+"|"+base.v),s:d,e:d}));
-    else if(e.s)out.push({...base,id:hid(e.t+"|"+e.s+"|"+base.v),s:e.s,e:e.e||e.s});
+    const a=artistOf(e);
+    const base={t:e.t,c:e.c,tm:e.tm||"",v:e.v||"",city:e.city||"",lang:e.lang||"",note:e.note||"",url:e.url||"",a,ak:akey(a),k:gkey(e.t)};
+    if(Array.isArray(e.dates))e.dates.forEach(d=>out.push({...base,s:d,e:d}));
+    else if(e.s)out.push({...base,s:e.s,e:e.e||e.s});
   });
   return out;
 }
-let ROWS=[];
+const isBlocked=r=>!!block[r.ak];
+const upcoming=()=>ROWS.filter(r=>r.e>=TODAY);
+function passes(r){
+  const q=state.q.toLowerCase().trim();
+  const lim=state.when==="all"?"9999":addDays(TODAY,+state.when);
+  return r.s<=lim&&(!state.cat||r.c===state.cat)&&(!state.city||r.city===state.city)&&(!state.venue||r.v===state.venue)&&(!q||[r.t,r.v,r.city,r.note,r.lang].join(" ").toLowerCase().includes(q));
+}
+const dkey=r=>r.s<TODAY?TODAY:r.s;
+const sortRows=rows=>rows.sort((a,b)=>dkey(a).localeCompare(dkey(b))||a.t.localeCompare(b.t));
+// one entry per show (first date at the preferred venue)
+function shows(rows){
+  const seen=new Set(),out=[];
+  sortRows(group(rows)).forEach(r=>{if(seen.has(r.k))return;seen.add(r.k);out.push(r)});
+  return out;
+}
+const deckRows=()=>shows(upcoming().filter(r=>passes(r)&&!star.has(r.k)&&!nope.has(r.k)&&!isBlocked(r)));
+
 function setup(){
   const cities=[...new Set(ROWS.map(r=>r.city))].sort((a,b)=>km(a)-km(b)||a.localeCompare(b));
   $("city").innerHTML='<option value="">All cities</option>'+cities.map(c=>`<option>${esc(c)}</option>`).join("");
@@ -176,59 +254,158 @@ function venues(){const vs=[...new Set(ROWS.filter(r=>!state.city||r.city===stat
 
 function gcal(r){
   const enc=encodeURIComponent;let dates;
-  if(r.tm&&r.s===r.e){const st=r.s.replace(/-/g,"")+"T"+r.tm.replace(":","")+"00";const[h,m]=r.tm.split(":").map(Number);const en=r.s.replace(/-/g,"")+"T"+pad(Math.min(h+2,23))+pad(m)+"00";dates=st+"/"+en}
+  if(r.tm&&r.s===r.e){const st=r.s.replace(/-/g,"")+"T"+r.tm.replace(":","")+"00";const[h,m]=r.tm.split(":").map(Number);dates=st+"/"+r.s.replace(/-/g,"")+"T"+pad(Math.min(h+2,23))+pad(m)+"00"}
   else dates=r.s.replace(/-/g,"")+"/"+addDays(r.e,1).replace(/-/g,"");
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc(r.t)}&dates=${dates}&ctz=Europe/Amsterdam&location=${enc(r.v+", "+r.city)}&details=${enc(r.url||"")}`;
 }
-const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+const I={
+  star:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg>'
+};
+const alsoHTML=r=>r.also?`<details class="also"><summary>Also in ${r.also.length} other place${r.also.length>1?"s":""}</summary><ul>${r.also.map(o=>{const od=parse(o.s);const ou=safeUrl(o.url);const txt=`${esc(o.city)}, ${esc(o.v)} · ${od.getDate()} ${MO[od.getMonth()]}`;return `<li>${ou?`<a href="${esc(ou)}" target="_blank" rel="noopener">${txt}</a>`:txt}</li>`}).join("")}</ul></details>`:"";
+const dateLine=r=>{const d=parse(dkey(r));const e=parse(r.e);return r.s!==r.e?`${d.getDate()} ${MO[d.getMonth()]} to ${e.getDate()} ${MO[e.getMonth()]}`:`${WDL[d.getDay()]} ${d.getDate()} ${MOL[d.getMonth()]}`};
+
+// ---------- swipe ----------
+function cardHTML(r,back){
+  const [cn,col]=CATS[r.c], d=parse(dkey(r)), u=safeUrl(r.url);
+  const more=r.s!==r.e?`to ${parse(r.e).getDate()} ${MO[parse(r.e).getMonth()]}`:"";
+  return `<article class="card${back?" back":""}" style="--c:${col}" data-k="${esc(r.k)}" ${back?'aria-hidden="true"':""}>
+   <div class="band"><span class="d">${d.getDate()} ${MO[d.getMonth()]}</span><span class="w">${WDL[d.getDay()]}${more?"<br>"+more:""}${r.tm?"<br>"+esc(r.tm):""}</span></div>
+   <div class="body">
+     <h3>${esc(r.t)}</h3>
+     <div class="meta">${esc(r.v)}, ${esc(r.city)}</div>
+     ${r.note?`<div class="note">${esc(r.note)}</div>`:""}
+     ${alsoHTML(r)}
+     <div class="grow"></div>
+     <div class="tags"><span class="tag">${esc(cn)}</span><span class="tag">${esc(r.lang)}</span></div>
+     ${u&&!back?`<div class="acts"><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Tickets & info</a></div>`:""}
+   </div>
+   <span class="stamp yes">STAR</span><span class="stamp no">NOPE</span>
+  </article>`;
+}
+function swipeHTML(){
+  const deck=deckRows();
+  if(!deck.length)return `<div class="done"><b>All caught up</b>${ROWS.length?"No more events match these filters. Check Starred, change the filters, or come back after Sunday's update.":""}</div>${undo.length?`<div class="ctrl"><button class="round small" data-act="undo" aria-label="Undo">${I.undo}</button></div>`:""}`;
+  const top=deck[0];
+  return `<div class="deck" id="deck">${deck[1]?cardHTML(deck[1],true):""}${cardHTML(top,false)}</div>
+  <div class="ctrl">
+    <button class="round small" data-act="undo" aria-label="Undo" ${undo.length?"":"disabled"}>${I.undo}</button>
+    <button class="round no" data-act="nope" aria-label="Not for me">${I.x}</button>
+    <button class="round yes" data-act="star" aria-label="Star">${I.star}</button>
+  </div>
+  <button class="blockbtn" data-act="block">Not into ${esc(top.a)}</button>
+  <div class="left">${deck.length} to go · right to star, left to skip</div>`;
+}
+function decide(type,r,fly){
+  if(!r)return;
+  const card=document.querySelector(".card:not(.back)");
+  const commit=()=>{
+    if(type==="star")star.add(r.k);
+    else if(type==="nope")nope.add(r.k);
+    else if(type==="block")block[r.ak]=r.a;
+    undo.push({type,k:r.k,ak:r.ak,a:r.a});
+    persist();render();
+    if(type==="block")toast(`Hiding everything by ${r.a}`);
+  };
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(card&&!reduce){
+    const dir=type==="star"?1:-1;
+    card.style.transition="transform .28s ease-in, opacity .28s";
+    card.style.transform=`translate(${dir*(innerWidth)}px, ${fly?fly.y:0}px) rotate(${dir*24}deg)`;
+    card.style.opacity="0";
+    setTimeout(commit,240);
+  } else commit();
+}
+function doUndo(){
+  const u=undo.pop();if(!u)return;
+  if(u.type==="star")star.delete(u.k);else if(u.type==="nope")nope.delete(u.k);else if(u.type==="block")delete block[u.ak];
+  persist();render();
+}
+function bindDrag(){
+  const card=document.querySelector(".card:not(.back)");if(!card)return;
+  let sx=0,sy=0,dx=0,dy=0,down=false;
+  const yes=card.querySelector(".stamp.yes"),no=card.querySelector(".stamp.no");
+  card.addEventListener("pointerdown",e=>{if(e.target.closest("a,button,summary,details"))return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;card.setPointerCapture(e.pointerId);card.style.transition="none"});
+  card.addEventListener("pointermove",e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;card.style.transform=`translate(${dx}px,${dy*0.3}px) rotate(${dx/18}deg)`;yes.style.opacity=Math.max(0,Math.min(1,dx/100));no.style.opacity=Math.max(0,Math.min(1,-dx/100))});
+  const end=()=>{if(!down)return;down=false;const r=deckRows()[0];
+    if(dx>100)decide("star",r,{y:dy});else if(dx<-100)decide("nope",r,{y:dy});
+    else{card.style.transition="transform .2s";card.style.transform="";yes.style.opacity=0;no.style.opacity=0}};
+  card.addEventListener("pointerup",end);card.addEventListener("pointercancel",end);
+}
+function fitDeck(){const d=$("deck");if(!d)return;const top=d.getBoundingClientRect().top+scrollY;d.style.height=Math.max(330,Math.min(600,innerHeight-top-150))+"px"}
+addEventListener("resize",()=>{if(state.view==="swipe")fitDeck()});
+let tt;
+function toast(msg){const t=$("toast");t.innerHTML=`<span>${esc(msg)}</span><button data-act="undo">Undo</button>`;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4000)}
+
+// ---------- list views ----------
 function ticket(r){
-  const [cn,col]=CATS[r.c];
-  const show=r.s<TODAY?TODAY:r.s, d=parse(show), range=r.s!==r.e, endD=parse(r.e), u=safeUrl(r.url), on=saved.has(r.id);
+  const [cn,col]=CATS[r.c], d=parse(dkey(r)), range=r.s!==r.e, endD=parse(r.e), u=safeUrl(r.url), on=star.has(r.k);
   return `<article class="tk" style="--c:${col}">
   <div class="stub"><span class="w">${WD[d.getDay()]}</span><span class="d">${d.getDate()}</span><span class="w">${MO[d.getMonth()]}</span>${range?`<span class="r">to ${endD.getDate()} ${MO[endD.getMonth()]}</span>`:""}</div>
   <div class="bd"><h3>${esc(r.t)}</h3>
   <div class="meta">${esc(r.v)}, ${esc(r.city)}${r.tm?` · <span style="white-space:nowrap">${esc(r.tm)}</span>`:""}</div>
   ${r.note?`<div class="note">${esc(r.note)}</div>`:""}
-  ${r.also?`<details class="also"><summary>Also in ${r.also.length} other place${r.also.length>1?"s":""}</summary><ul>${r.also.map(o=>{const od=parse(o.s);const ou=safeUrl(o.url);const txt=`${esc(o.city)}, ${esc(o.v)} · ${od.getDate()} ${MO[od.getMonth()]}`;return `<li>${ou?`<a href="${esc(ou)}" target="_blank" rel="noopener">${txt}</a>`:txt}</li>`}).join("")}</ul></details>`:""}
+  ${alsoHTML(r)}
   <div class="tags"><span class="tag">${esc(cn)}</span><span class="tag">${esc(r.lang)}</span></div>
   <div class="acts">${u?`<a class="btn main" href="${esc(u)}" target="_blank" rel="noopener">Tickets & info</a>`:""}
-  <button class="btn ${on?"on":""}" data-save="${esc(r.id)}" aria-pressed="${on}">${STAR}${on?"Saved":"Save"}</button>
-  <a class="btn" href="${esc(gcal(r))}" target="_blank" rel="noopener">Add to calendar</a></div></div></article>`;
+  <button class="btn ${on?"on":""}" data-tog="${esc(r.k)}" aria-pressed="${on}">${I.star}${on?"Starred":"Star"}</button>
+  ${state.view==="all"?`<button class="btn ghost" data-hide="${esc(r.k)}">Hide</button>`:""}
+  <a class="btn ghost" href="${esc(gcal(r))}" target="_blank" rel="noopener">Add to calendar</a></div></div></article>`;
 }
-function filtered(){
-  const q=state.q.toLowerCase().trim();
-  const lim=state.when==="all"?"9999":addDays(TODAY,+state.when);
-  return ROWS.filter(r=>r.e>=TODAY&&r.s<=lim&&(!state.cat||r.c===state.cat)&&(!state.city||r.city===state.city)&&(!state.venue||r.v===state.venue)&&(!q||[r.t,r.v,r.city,r.note,r.lang].join(" ").toLowerCase().includes(q))&&(state.view!=="saved"||saved.has(r.id)));
-}
-const sortRows=rows=>rows.sort((a,b)=>(a.s<TODAY?TODAY:a.s).localeCompare(b.s<TODAY?TODAY:b.s)||a.t.localeCompare(b.t));
 function listHTML(rows){
   let html="",cur="";
-  rows.forEach(r=>{const d=parse(r.s<TODAY?TODAY:r.s);const k=MOL[d.getMonth()]+" "+d.getFullYear();if(k!==cur){html+=`<h2>${k}</h2>`;cur=k}html+=ticket(r)});
+  rows.forEach(r=>{const d=parse(dkey(r));const k=MOL[d.getMonth()]+" "+d.getFullYear();if(k!==cur){html+=`<h2>${k}</h2>`;cur=k}html+=ticket(r)});
   return html;
 }
 function weeklyHTML(){
   const w=WEEKLY.filter(x=>!state.cat||x.c===state.cat);
   if(!w.length)return"";
-  return `<h2>Every week</h2><div class="weekly">${w.map(x=>{const u=safeUrl(x.url);return `<a class="wk" href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></a>`}).join("")}</div>`;
+  return `<h2>Regular things</h2><div class="weekly">${w.map(x=>`<a class="wk" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></a>`).join("")}</div>`;
+}
+function hiddenHTML(){
+  const bl=Object.entries(block).sort((a,b)=>a[1].localeCompare(b[1]));
+  const dis=shows(upcoming().filter(r=>nope.has(r.k)));
+  return `<h2>Not interested in</h2>
+  ${bl.length?`<div class="chiprow">${bl.map(([k,a])=>`<span class="bchip">${esc(a)}<button data-unblock="${esc(k)}">Show again</button></span>`).join("")}</div>`:`<p class="hint">Nobody yet. On a swipe card, tap "Not into …" to hide everything by that artist, now and in future updates.</p>`}
+  <h2>Skipped events</h2>
+  ${dis.length?dis.map(r=>`<div class="bchip" style="border-radius:12px;display:flex;justify-content:space-between;margin:0 0 8px"><span>${esc(r.t)} · ${esc(r.city)} · ${dateLine(r)}</span><button data-restore="${esc(r.k)}">Restore</button></div>`).join(""):`<p class="hint">Nothing skipped.</p>`}
+  <p class="hint" style="margin-top:24px">Stars, skips and hidden artists are saved on this phone only.</p>`;
 }
 function render(){
-  const all=ROWS.filter(r=>r.e>=TODAY);
-  $("nUp").textContent=all.length;
-  $("nWk").textContent=all.filter(r=>r.s<=addDays(TODAY,7)).length;
-  $("nSv").textContent=all.filter(r=>saved.has(r.id)).length;
+  const up=upcoming();
+  $("nLeft").textContent=deckRows().length;
+  $("nWk").textContent=shows(up.filter(r=>r.s<=addDays(TODAY,7)&&!nope.has(r.k)&&!isBlocked(r))).length;
+  $("nSv").textContent=shows(up.filter(r=>star.has(r.k))).length;
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===state.view));
   document.querySelectorAll("#cats .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===state.cat));
-  const rows=sortRows(group(filtered()));
-  let html=rows.length?listHTML(rows):`<div class="empty">${state.view==="saved"?"Nothing saved yet. Tap Save on any event to keep it here.":"No events match. Try another category, city, venue or date."}</div>`;
+  $("filters").hidden=$("cats").hidden=state.view==="hidden";
+  document.body.classList.toggle("sw",state.view==="swipe");
+  const m=$("main");
+  if(state.view==="swipe"){m.innerHTML=swipeHTML();fitDeck();bindDrag();return}
+  if(state.view==="hidden"){m.innerHTML=hiddenHTML();return}
+  let rows;
+  if(state.view==="star")rows=sortRows(group(up.filter(r=>star.has(r.k)&&passes(r))));
+  else rows=sortRows(group(up.filter(r=>passes(r)&&!nope.has(r.k)&&!isBlocked(r))));
+  let html=rows.length?listHTML(rows):`<div class="empty">${state.view==="star"?"Nothing starred yet. Swipe right on events you like.":"No events match. Try another category, city, venue or date."}</div>`;
   if(state.view==="all"&&!state.q&&!state.city&&!state.venue)html+=weeklyHTML();
   if(state.view==="all")html+=`<div class="src">Listings updated ${esc(UPDATED)} from venue and promoter calendars; checked again every Sunday. Shows on tour appear once, at the venue nearest The Hague. Always confirm on the venue's page before buying. More listings: ${SOURCES.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" ")}</div>`;
-  $("main").innerHTML=html;
+  m.innerHTML=html;
 }
 document.addEventListener("click",e=>{
-  const s=e.target.closest("[data-save]");
-  if(s){const id=s.dataset.save;saved.has(id)?saved.delete(id):saved.add(id);store.set("uit.saved",[...saved]);render();return}
-  const t=e.target.closest(".tabs button");if(t){state.view=t.dataset.v;render();return}
+  const a=e.target.closest("[data-act]");
+  if(a){const r=deckRows()[0];const t=a.dataset.act;if(t==="undo"){$("toast").hidden=true;doUndo()}else decide(t,r);return}
+  const tg=e.target.closest("[data-tog]");if(tg){const k=tg.dataset.tog;star.has(k)?star.delete(k):star.add(k);persist();render();return}
+  const hd=e.target.closest("[data-hide]");if(hd){const k=hd.dataset.hide;nope.add(k);undo.push({type:"nope",k});persist();render();toast("Event hidden");return}
+  const ub=e.target.closest("[data-unblock]");if(ub){delete block[ub.dataset.unblock];persist();render();return}
+  const rs=e.target.closest("[data-restore]");if(rs){nope.delete(rs.dataset.restore);persist();render();return}
+  const t=e.target.closest(".tabs button");if(t){state.view=t.dataset.v;store.set("uit.view",state.view);render();return}
   const c=e.target.closest("#cats .chip");if(c){state.cat=c.dataset.c;render()}
+});
+document.addEventListener("keydown",e=>{
+  if(state.view!=="swipe"||e.target.closest("input,select"))return;
+  const r=deckRows()[0];
+  if(e.key==="ArrowRight")decide("star",r);else if(e.key==="ArrowLeft")decide("nope",r);else if(e.key==="Backspace"||e.key==="z")doUndo();
 });
 $("q").addEventListener("input",e=>{state.q=e.target.value;render()});
 $("city").addEventListener("change",e=>{state.city=e.target.value;venues();render()});
@@ -242,10 +419,9 @@ async function load(){
     const res=await fetch("events.json",{cache:"no-cache"});
     if(!res.ok)throw new Error(res.status);
     const data=await res.json();
-    EV=Array.isArray(data.events)?data.events:[];
     WEEKLY=Array.isArray(data.weekly)?data.weekly:[];
     UPDATED=data.updated?parse(data.updated).getDate()+" "+MO[parse(data.updated).getMonth()]+" "+data.updated.slice(0,4):"";
-    ROWS=toRows(EV);
+    ROWS=toRows(Array.isArray(data.events)?data.events:[]);
     setup();render();
   }catch(err){
     $("main").innerHTML='<div class="empty">Couldn\'t load the listings. Check your connection and reopen the app.</div>';

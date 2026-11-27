@@ -1,5 +1,5 @@
 // Uit in English: app shell cached for offline; listings fetched fresh when online.
-const CACHE = "uit-v1";
+const CACHE = "uit-v2";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "events.json", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
