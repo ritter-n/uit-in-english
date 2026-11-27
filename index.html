@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uit in English</title>
+<meta name="description" content="English-friendly concerts, comedy, theatre, talks and film festivals across the Netherlands.">
+<meta name="theme-color" content="#d7301a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Uit">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a night-out planner for internationals
+   IDEA a Dutch theatre poster crossed with a strip of ticket stubs
+   PICTURE the listing itself: tickets with big hanging dates, grouped by month
+   COLOUR poster red band, white/near-black ground, one colour per category on the stub
+   TYPE Big Shoulders Display (poster lettering) + Inter
+   LAYOUT red title band, sticky filter bar, one column of tickets (max 860px); phone: same order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f1f1f1);--mute:light-dark(#5b5b5b,#a8a8a8);--line:light-dark(#e6e2df,#2c2c2c);--card:light-dark(#ffffff,#1b1b1b);--soft:light-dark(#f6f3f1,#1f1f1f);--red:#d7301a;--red2:light-dark(#b8240f,#ff6a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.top{background:var(--red);color:#fff;padding:calc(28px + env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) 22px max(5vw,16px,env(safe-area-inset-left,0px))}
+.top .in{max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+h1{font:800 clamp(40px,8vw,64px)/.95 "Big Shoulders Display",Impact,sans-serif;margin:0;letter-spacing:-.01em}
+.top p{margin:6px 0 0;max-width:38ch;font-size:16px;opacity:.95}
+.tally{display:flex;gap:22px}
+.tally b{display:block;font:800 40px/1 "Big Shoulders Display",Impact,sans-serif}
+.tally span{font-size:13px;opacity:.9}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.bar .in{max-width:860px;margin:0 auto;display:grid;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px;width:max-content;max-width:100%}
+.tabs button{border:0;background:none;color:var(--ink);font:600 15px Inter,sans-serif;padding:10px 14px;border-radius:9px;min-height:44px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0002}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--red2);outline-offset:2px}
+#q{flex:1 1 100%}.row select{flex:1 1 30%;min-width:0;max-width:100%}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px Inter,sans-serif;padding:8px 12px;border-radius:999px;min-height:40px;cursor:pointer;white-space:nowrap}
+.chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--c)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{max-width:860px;margin:0 auto;padding:8px max(5vw,16px) 64px}
+h2{font:800 30px/1 "Big Shoulders Display",Impact,sans-serif;margin:30px 0 12px;letter-spacing:.01em}
+.tk{display:grid;grid-template-columns:84px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;overflow:hidden}
+.stub{background:var(--c);color:#fff;padding:12px 6px;text-align:center;border-right:2px dashed var(--bg);display:flex;flex-direction:column;justify-content:center}
+.stub .d{font:800 38px/1 "Big Shoulders Display",Impact,sans-serif}
+.stub .w{font-size:13px;font-weight:600}
+.stub .r{font-size:13px;opacity:.95;margin-top:2px}
+.bd{padding:12px 14px;display:grid;gap:4px}
+.bd h3{margin:0;font-size:17px;line-height:1.3}
+.meta{color:var(--mute);font-size:14px}
+.note{font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tag{font-size:13px;padding:2px 8px;border-radius:6px;background:var(--soft);white-space:nowrap}
+.tag.live{background:color-mix(in srgb,var(--red) 18%,transparent)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;padding:8px 12px;border-radius:9px;min-height:40px;text-decoration:none;cursor:pointer}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.on{color:var(--red2);border-color:var(--red2)}
+.btn svg{width:16px;height:16px}
+.also{font-size:14px}.also summary{cursor:pointer;color:var(--red2);font-weight:600;padding:4px 0}.also ul{margin:4px 0 0;padding-left:18px}.also li{margin:2px 0}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:14px;color:var(--mute);text-align:center;margin-top:24px}
+.weekly{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px}
+.wk{background:var(--soft);border-radius:12px;padding:12px 14px}
+.wk b{display:block}
+.wk span{font-size:14px;color:var(--mute)}
+.upd{font-size:13px;color:var(--mute);margin-top:6px}
+.find{background:var(--soft);border-radius:14px;padding:16px;display:grid;gap:10px;margin-top:24px}
+.find p{margin:0;font-size:15px}
+#status{font-size:14px;color:var(--mute);min-height:1.5em}
+.src{font-size:14px;color:var(--mute);margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
+.src a{margin-right:10px;white-space:nowrap}
+@media(max-width:600px){.bar{position:static}.tk{grid-template-columns:70px minmax(0,1fr)}.stub .d{font-size:32px}.tally b{font-size:32px}}
+@media(prefers-reduced-motion:no-preference){.tk{animation:in .25s ease-out both}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+#offline{display:none;background:#141414;color:#fff;font-size:14px;padding:8px max(5vw,16px);text-align:center}
+body.off #offline{display:block}
+</style>
+</head>
+<body>
+<div id="offline">You're offline. Showing the last saved listings.</div>
+<header class="top"><div class="in">
+  <div><h1>Uit in English</h1><p>Concerts, comedy, plays, candlelight, authors and film festivals across the Netherlands, all enjoyable without Dutch.</p></div>
+  <div class="tally"><div><b id="nUp">0</b><span>upcoming</span></div><div><b id="nWk">0</b><span>next 7 days</span></div><div><b id="nSv">0</b><span>saved</span></div></div>
+</div></header>
+
+<div class="bar"><div class="in">
+  <div class="row">
+    <div class="tabs" role="group" aria-label="View">
+      <button id="t-all" data-v="all" aria-pressed="true">Events</button>
+      <button id="t-saved" data-v="saved" aria-pressed="false">Saved</button>
+    </div>
+  </div>
+  <div class="row">
+    <input id="q" type="search" placeholder="Search artist, venue, city…" autocomplete="off">
+    <select id="city" aria-label="City"></select>
+    <select id="venue" aria-label="Venue"></select>
+    <select id="when" aria-label="When">
+      <option value="all">Any date</option><option value="7">Next 7 days</option><option value="31">Next 31 days</option><option value="92">Next 3 months</option>
+    </select>
+  </div>
+  <div class="chips" id="cats" role="group" aria-label="Category"></div>
+</div></div>
+
+<main id="main"><div class="empty">Loading events…</div></main>
+
+<script>
+{
+const CATS={music:["Music","#2f5bea"],comedy:["Comedy","#c2410c"],plays:["Plays","#d7301a"],stage:["Musicals & stage shows","#7c3aed"],candlelight:["Candlelight","#a16207"],authors:["Authors & talks","#0f766e"],film:["Film festivals","#3f3f46"]};
+const BOOM="https://boomchicago.nl/shows/";
+const ZIG="https://www.ziggodome.nl";
+const TIV="https://www.tivolivredenburg.nl";
+const CAR="https://carre.nl";
+const FEV="https://feverup.com/amsterdam/candlelight";
+const SOURCES=[["LiveComedy.nl","https://www.livecomedy.nl/"],["Comedy Club Haug","https://comedyclubhaug.com/en/shows"],["Patron Stage","https://patronstage.com/events/"],["Carré","https://carre.nl/en/calendar"],["AFAS Live","https://www.afaslive.nl/en/agenda"],["Melkweg","https://www.melkweg.nl/en/agenda"],["Paradiso","https://www.paradiso.nl/en"],["Rotterdam Ahoy","https://www.ahoy.nl/en/events"],["Boom Chicago",BOOM],["Fever Candlelight",FEV],["Candlelight The Hague","https://feverup.com/en/the-hague/candlelight"],["iamsterdam theatre","https://www.iamsterdam.com/en/whats-on/calendar/theatre-and-stage"],["denhaag.com","https://denhaag.com/en"],["John Adams Institute","https://www.john-adams.nl"],["Ziggo Dome",ZIG],["TivoliVredenburg",TIV]];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https:\/\//.test(u||"")?u:"";
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const TODAY=iso(new Date());
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],MOL=["January","February","March","April","May","June","July","August","September","October","November","December"];
+// stable id from title + date + venue, so saved events survive list updates
+const hid=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
+const HQ=[52.0705,4.3007];
+const GEO={"The Hague":HQ,"Leiden":[52.1601,4.497],"Rotterdam":[51.9244,4.4777],"Haarlem":[52.3874,4.6462],"Amsterdam":[52.3676,4.9041],"Amstelveen":[52.3114,4.8701],"Utrecht":[52.0907,5.1214],"Almere":[52.3508,5.2647],"Breda":[51.5719,4.7683],"Tilburg":[51.5555,5.0913],"Barneveld":[52.14,5.585],"Arnhem":[51.9851,5.8987],"Eindhoven":[51.4416,5.4697],"Zwolle":[52.5168,6.083],"Groningen":[53.2194,6.5665],"Heerlen":[50.8882,5.9795]};
+const km=c=>{const g=GEO[c];if(!g)return 999;const r=x=>x*Math.PI/180;const a=Math.sin(r(g[0]-HQ[0])/2)**2+Math.cos(r(HQ[0]))*Math.cos(r(g[0]))*Math.sin(r(g[1]-HQ[1])/2)**2;return Math.round(12742*Math.asin(Math.sqrt(a)))};
+const gkey=t=>t.toLowerCase().replace(/\s*(with|&)\s*metropole orkest/,"").replace(/[^a-z0-9]+/g," ").trim();
+const near=(a,b)=>km(a.city)-km(b.city)||a.s.localeCompare(b.s);
+// Same show at several venues: keep the venue nearest The Hague, list the rest under it.
+function group(rows){
+  const by=new Map();
+  rows.forEach(r=>{const k=gkey(r.t);if(!by.has(k))by.set(k,[]);by.get(k).push(r)});
+  const out=[];
+  by.forEach(list=>{
+    if(new Set(list.map(r=>r.v)).size<2){out.push(...list);return}
+    const best=[...list].sort(near)[0];
+    const keep=list.filter(r=>r.v===best.v);
+    keep[0]={...keep[0],also:list.filter(r=>r.v!==best.v).sort(near)};
+    out.push(...keep);
+  });
+  return out;
+}
+
+let EV=[],WEEKLY=[],UPDATED="";
+let saved=new Set(store.get("uit.saved",[]));
+const state={view:"all",cat:"",city:"",venue:"",when:"all",q:""};
+const $=id=>document.getElementById(id);
+
+function toRows(list){
+  const out=[];
+  list.forEach(e=>{
+    if(!e||!e.t||!CATS[e.c])return;
+    const base={t:e.t,c:e.c,tm:e.tm||"",v:e.v||"",city:e.city||"",lang:e.lang||"",note:e.note||"",url:e.url||""};
+    if(Array.isArray(e.dates))e.dates.forEach(d=>out.push({...base,id:hid(e.t+"|"+d+"|"+base.v),s:d,e:d}));
+    else if(e.s)out.push({...base,id:hid(e.t+"|"+e.s+"|"+base.v),s:e.s,e:e.e||e.s});
+  });
+  return out;
+}
+let ROWS=[];
+function setup(){
+  const cities=[...new Set(ROWS.map(r=>r.city))].sort((a,b)=>km(a)-km(b)||a.localeCompare(b));
+  $("city").innerHTML='<option value="">All cities</option>'+cities.map(c=>`<option>${esc(c)}</option>`).join("");
+  venues();
+  $("cats").innerHTML=`<button class="chip" data-c="" aria-pressed="true">All</button>`+Object.entries(CATS).map(([k,[n,col]])=>`<button class="chip" data-c="${k}" aria-pressed="false" style="--c:${col}"><i></i>${esc(n)}</button>`).join("");
+}
+function venues(){const vs=[...new Set(ROWS.filter(r=>!state.city||r.city===state.city).map(r=>r.v))].sort((a,b)=>a.localeCompare(b));if(state.venue&&!vs.includes(state.venue))state.venue="";$("venue").innerHTML='<option value="">All venues</option>'+vs.map(v=>`<option${v===state.venue?" selected":""}>${esc(v)}</option>`).join("")}
+
+function gcal(r){
+  const enc=encodeURIComponent;let dates;
+  if(r.tm&&r.s===r.e){const st=r.s.replace(/-/g,"")+"T"+r.tm.replace(":","")+"00";const[h,m]=r.tm.split(":").map(Number);const en=r.s.replace(/-/g,"")+"T"+pad(Math.min(h+2,23))+pad(m)+"00";dates=st+"/"+en}
+  else dates=r.s.replace(/-/g,"")+"/"+addDays(r.e,1).replace(/-/g,"");
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc(r.t)}&dates=${dates}&ctz=Europe/Amsterdam&location=${enc(r.v+", "+r.city)}&details=${enc(r.url||"")}`;
+}
+const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+function ticket(r){
+  const [cn,col]=CATS[r.c];
+  const show=r.s<TODAY?TODAY:r.s, d=parse(show), range=r.s!==r.e, endD=parse(r.e), u=safeUrl(r.url), on=saved.has(r.id);
+  return `<article class="tk" style="--c:${col}">
+  <div class="stub"><span class="w">${WD[d.getDay()]}</span><span class="d">${d.getDate()}</span><span class="w">${MO[d.getMonth()]}</span>${range?`<span class="r">to ${endD.getDate()} ${MO[endD.getMonth()]}</span>`:""}</div>
+  <div class="bd"><h3>${esc(r.t)}</h3>
+  <div class="meta">${esc(r.v)}, ${esc(r.city)}${r.tm?` · <span style="white-space:nowrap">${esc(r.tm)}</span>`:""}</div>
+  ${r.note?`<div class="note">${esc(r.note)}</div>`:""}
+  ${r.also?`<details class="also"><summary>Also in ${r.also.length} other place${r.also.length>1?"s":""}</summary><ul>${r.also.map(o=>{const od=parse(o.s);const ou=safeUrl(o.url);const txt=`${esc(o.city)}, ${esc(o.v)} · ${od.getDate()} ${MO[od.getMonth()]}`;return `<li>${ou?`<a href="${esc(ou)}" target="_blank" rel="noopener">${txt}</a>`:txt}</li>`}).join("")}</ul></details>`:""}
+  <div class="tags"><span class="tag">${esc(cn)}</span><span class="tag">${esc(r.lang)}</span></div>
+  <div class="acts">${u?`<a class="btn main" href="${esc(u)}" target="_blank" rel="noopener">Tickets & info</a>`:""}
+  <button class="btn ${on?"on":""}" data-save="${esc(r.id)}" aria-pressed="${on}">${STAR}${on?"Saved":"Save"}</button>
+  <a class="btn" href="${esc(gcal(r))}" target="_blank" rel="noopener">Add to calendar</a></div></div></article>`;
+}
+function filtered(){
+  const q=state.q.toLowerCase().trim();
+  const lim=state.when==="all"?"9999":addDays(TODAY,+state.when);
+  return ROWS.filter(r=>r.e>=TODAY&&r.s<=lim&&(!state.cat||r.c===state.cat)&&(!state.city||r.city===state.city)&&(!state.venue||r.v===state.venue)&&(!q||[r.t,r.v,r.city,r.note,r.lang].join(" ").toLowerCase().includes(q))&&(state.view!=="saved"||saved.has(r.id)));
+}
+const sortRows=rows=>rows.sort((a,b)=>(a.s<TODAY?TODAY:a.s).localeCompare(b.s<TODAY?TODAY:b.s)||a.t.localeCompare(b.t));
+function listHTML(rows){
+  let html="",cur="";
+  rows.forEach(r=>{const d=parse(r.s<TODAY?TODAY:r.s);const k=MOL[d.getMonth()]+" "+d.getFullYear();if(k!==cur){html+=`<h2>${k}</h2>`;cur=k}html+=ticket(r)});
+  return html;
+}
+function weeklyHTML(){
+  const w=WEEKLY.filter(x=>!state.cat||x.c===state.cat);
+  if(!w.length)return"";
+  return `<h2>Every week</h2><div class="weekly">${w.map(x=>{const u=safeUrl(x.url);return `<a class="wk" href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></a>`}).join("")}</div>`;
+}
+function render(){
+  const all=ROWS.filter(r=>r.e>=TODAY);
+  $("nUp").textContent=all.length;
+  $("nWk").textContent=all.filter(r=>r.s<=addDays(TODAY,7)).length;
+  $("nSv").textContent=all.filter(r=>saved.has(r.id)).length;
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===state.view));
+  document.querySelectorAll("#cats .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===state.cat));
+  const rows=sortRows(group(filtered()));
+  let html=rows.length?listHTML(rows):`<div class="empty">${state.view==="saved"?"Nothing saved yet. Tap Save on any event to keep it here.":"No events match. Try another category, city, venue or date."}</div>`;
+  if(state.view==="all"&&!state.q&&!state.city&&!state.venue)html+=weeklyHTML();
+  if(state.view==="all")html+=`<div class="src">Listings updated ${esc(UPDATED)} from venue and promoter calendars; checked again every Sunday. Shows on tour appear once, at the venue nearest The Hague. Always confirm on the venue's page before buying. More listings: ${SOURCES.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" ")}</div>`;
+  $("main").innerHTML=html;
+}
+document.addEventListener("click",e=>{
+  const s=e.target.closest("[data-save]");
+  if(s){const id=s.dataset.save;saved.has(id)?saved.delete(id):saved.add(id);store.set("uit.saved",[...saved]);render();return}
+  const t=e.target.closest(".tabs button");if(t){state.view=t.dataset.v;render();return}
+  const c=e.target.closest("#cats .chip");if(c){state.cat=c.dataset.c;render()}
+});
+$("q").addEventListener("input",e=>{state.q=e.target.value;render()});
+$("city").addEventListener("change",e=>{state.city=e.target.value;venues();render()});
+$("venue").addEventListener("change",e=>{state.venue=e.target.value;render()});
+$("when").addEventListener("change",e=>{state.when=e.target.value;render()});
+const net=()=>document.body.classList.toggle("off",!navigator.onLine);
+addEventListener("online",net);addEventListener("offline",net);net();
+
+async function load(){
+  try{
+    const res=await fetch("events.json",{cache:"no-cache"});
+    if(!res.ok)throw new Error(res.status);
+    const data=await res.json();
+    EV=Array.isArray(data.events)?data.events:[];
+    WEEKLY=Array.isArray(data.weekly)?data.weekly:[];
+    UPDATED=data.updated?parse(data.updated).getDate()+" "+MO[parse(data.updated).getMonth()]+" "+data.updated.slice(0,4):"";
+    ROWS=toRows(EV);
+    setup();render();
+  }catch(err){
+    $("main").innerHTML='<div class="empty">Couldn\'t load the listings. Check your connection and reopen the app.</div>';
+  }
+}
+load();
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
