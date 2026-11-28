@@ -167,7 +167,7 @@ body.sw .ctrl{margin-top:12px}
 <body>
 <div id="offline">You're offline. Showing the last saved listings.</div>
 <header class="top"><div class="in">
-  <div><h1>Uit in English</h1><p>Concerts, comedy, theatre, books and film across the Netherlands, all enjoyable without Dutch.</p></div>
+  <div><h1>Uit in English</h1><p>Concerts, comedy, theatre, dance, books, film and climate &amp; tech networking across the Netherlands, all without Dutch.</p></div>
   <div class="tally"><div><b id="nLeft">0</b><span>to swipe</span></div><div><b id="nWk">0</b><span>next 7 days</span></div><div><b id="nSv">0</b><span>starred</span></div></div>
 </div></header>
 
@@ -195,7 +195,7 @@ body.sw .ctrl{margin-top:12px}
 
 <script>
 {
-const CATS={music:["Music","#2f5bea"],comedy:["Comedy","#c2410c"],plays:["Plays","#d7301a"],stage:["Musicals & stage shows","#7c3aed"],candlelight:["Candlelight","#a16207"],authors:["Books & literature","#0f766e"],film:["Film festivals","#3f3f46"]};
+const CATS={music:["Music","#2f5bea"],comedy:["Comedy","#c2410c"],plays:["Plays","#d7301a"],stage:["Musicals & stage shows","#7c3aed"],candlelight:["Candlelight","#a16207"],authors:["Books & literature","#0f766e"],dance:["Dance","#db2777"],network:["Networking","#0369a1"],film:["Film festivals","#3f3f46"]};
 const BOOM="https://boomchicago.nl/shows/";
 const ZIG="https://www.ziggodome.nl";
 const TIV="https://www.tivolivredenburg.nl";
@@ -212,7 +212,7 @@ const TODAY=iso(new Date());
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
 const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],WDL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],MOL=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const HQ=[52.0705,4.3007];
-const GEO={"The Hague":HQ,"Leiden":[52.1601,4.497],"Rotterdam":[51.9244,4.4777],"Haarlem":[52.3874,4.6462],"Amsterdam":[52.3676,4.9041],"Amstelveen":[52.3114,4.8701],"Utrecht":[52.0907,5.1214],"Almere":[52.3508,5.2647],"Breda":[51.5719,4.7683],"Tilburg":[51.5555,5.0913],"Barneveld":[52.14,5.585],"Arnhem":[51.9851,5.8987],"Eindhoven":[51.4416,5.4697],"Zwolle":[52.5168,6.083],"Groningen":[53.2194,6.5665],"Heerlen":[50.8882,5.9795]};
+const GEO={"The Hague":HQ,"Leiden":[52.1601,4.497],"Rotterdam":[51.9244,4.4777],"Haarlem":[52.3874,4.6462],"Amsterdam":[52.3676,4.9041],"Amstelveen":[52.3114,4.8701],"Utrecht":[52.0907,5.1214],"Almere":[52.3508,5.2647],"Breda":[51.5719,4.7683],"Tilburg":[51.5555,5.0913],"Barneveld":[52.14,5.585],"Arnhem":[51.9851,5.8987],"Eindhoven":[51.4416,5.4697],"Zwolle":[52.5168,6.083],"Groningen":[53.2194,6.5665],"Heerlen":[50.8882,5.9795],"Maastricht":[50.8514,5.691],"Delft":[52.0116,4.3571]};
 const km=c=>{const g=GEO[c];if(!g)return 999;const r=x=>x*Math.PI/180;const a=Math.sin(r(g[0]-HQ[0])/2)**2+Math.cos(r(HQ[0]))*Math.cos(r(g[0]))*Math.sin(r(g[1]-HQ[1])/2)**2;return Math.round(12742*Math.asin(Math.sqrt(a)))};
 const gkey=t=>t.toLowerCase().replace(/\s*(with|&)\s*metropole orkest/,"").replace(/[^a-z0-9]+/g," ").trim();
 const near=(a,b)=>km(a.city)-km(b.city)||a.s.localeCompare(b.s);
