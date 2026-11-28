@@ -135,7 +135,33 @@ body.sw .bar{position:static;padding-block:10px}
 body.sw .bar .in{gap:8px}
 body.sw .deck{margin-top:10px}
 body.sw .ctrl{margin-top:12px}
-@media(prefers-reduced-motion:reduce){.card{transition:none!important}}
+.tlink{all:unset;cursor:pointer;font:inherit}
+.tlink:focus-visible{outline:3px solid var(--red2);outline-offset:2px}
+.more{display:inline-flex;align-items:center;gap:6px}
+.more svg{width:16px;height:16px}
+.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:#0008}
+.sheet[hidden]{display:none!important}
+.panel{background:var(--bg);width:100%;max-width:560px;max-height:92svh;border-radius:22px 22px 0 0;overflow:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.panel .band{background:var(--c);color:#fff;padding:18px 18px 16px;position:sticky;top:0;display:grid;gap:6px}
+.panel .band h3{margin:0;font:800 clamp(30px,8vw,40px)/1.02 "Big Shoulders Display",Impact,sans-serif;padding-right:48px}
+.panel .band .sub{font-size:15px;opacity:.95}
+.panel .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#ffffff33;color:#fff;display:grid;place-items:center;cursor:pointer}
+.panel .x svg{width:22px;height:22px}
+.panel .sec{padding:14px 18px 0}
+.panel h4{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:600}
+.dl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.dl li.pref{border-color:var(--c)}
+.dl .wn{font-weight:600}
+.dl .wh{font-size:14px;color:var(--mute)}
+.dl .km{font-size:13px;color:var(--mute);white-space:nowrap}
+.dl a{grid-row:span 2;align-self:center}
+.panel .acts2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:16px 18px 0}
+.panel .acts2 .btn{justify-content:center}
+.panel .btn.yes{color:#16a34a;border-color:#16a34a}
+.panel .btn.no{color:var(--red2);border-color:var(--red2)}
+@media(prefers-reduced-motion:reduce){.card{transition:none!important}.panel{animation:none}}
 </style>
 </head>
 <body>
@@ -165,6 +191,7 @@ body.sw .ctrl{margin-top:12px}
 
 <main id="main"><div class="empty">Loading events…</div></main>
 <div id="toast" class="toast" hidden></div>
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Event details"></div>
 
 <script>
 {
@@ -261,6 +288,7 @@ function gcal(r){
 const I={
   star:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
   x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  open:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
   undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg>'
 };
 const alsoHTML=r=>r.also?`<details class="also"><summary>Also in ${r.also.length} other place${r.also.length>1?"s":""}</summary><ul>${r.also.map(o=>{const od=parse(o.s);const ou=safeUrl(o.url);const txt=`${esc(o.city)}, ${esc(o.v)} · ${od.getDate()} ${MO[od.getMonth()]}`;return `<li>${ou?`<a href="${esc(ou)}" target="_blank" rel="noopener">${txt}</a>`:txt}</li>`}).join("")}</ul></details>`:"";
@@ -279,7 +307,7 @@ function cardHTML(r,back){
      ${alsoHTML(r)}
      <div class="grow"></div>
      <div class="tags"><span class="tag">${esc(cn)}</span><span class="tag">${esc(r.lang)}</span></div>
-     ${u&&!back?`<div class="acts"><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Tickets & info</a></div>`:""}
+     ${!back?`<div class="acts"><button class="btn more" data-open="${esc(r.k)}">${I.open}Details</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Tickets & info</a>`:""}</div>`:""}
    </div>
    <span class="stamp yes">STAR</span><span class="stamp no">NOPE</span>
   </article>`;
@@ -295,7 +323,7 @@ function swipeHTML(){
     <button class="round yes" data-act="star" aria-label="Star">${I.star}</button>
   </div>
   <button class="blockbtn" data-act="block">Not into ${esc(top.a)}</button>
-  <div class="left">${deck.length} to go · right to star, left to skip</div>`;
+  <div class="left">${deck.length} to go · right to star, left to skip, tap for details</div>`;
 }
 function decide(type,r,fly){
   if(!r)return;
@@ -329,12 +357,54 @@ function bindDrag(){
   card.addEventListener("pointerdown",e=>{if(e.target.closest("a,button,summary,details"))return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;card.setPointerCapture(e.pointerId);card.style.transition="none"});
   card.addEventListener("pointermove",e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;card.style.transform=`translate(${dx}px,${dy*0.3}px) rotate(${dx/18}deg)`;yes.style.opacity=Math.max(0,Math.min(1,dx/100));no.style.opacity=Math.max(0,Math.min(1,-dx/100))});
   const end=()=>{if(!down)return;down=false;const r=deckRows()[0];
+    if(Math.abs(dx)<8&&Math.abs(dy)<8){card.style.transform="";openSheet(r.k,true);return}
     if(dx>100)decide("star",r,{y:dy});else if(dx<-100)decide("nope",r,{y:dy});
     else{card.style.transition="transform .2s";card.style.transform="";yes.style.opacity=0;no.style.opacity=0}};
   card.addEventListener("pointerup",end);card.addEventListener("pointercancel",end);
 }
 function fitDeck(){const d=$("deck");if(!d)return;const top=d.getBoundingClientRect().top+scrollY;d.style.height=Math.max(330,Math.min(600,innerHeight-top-150))+"px"}
 addEventListener("resize",()=>{if(state.view==="swipe")fitDeck()});
+// ---------- details sheet ----------
+let sheetFromDeck=false;
+function openSheet(k,fromDeck){
+  const all=sortRows(upcoming().filter(r=>r.k===k));
+  if(!all.length)return;
+  sheetFromDeck=!!fromDeck;
+  const r=all[0], [cn,col]=CATS[r.c];
+  const byV=new Map();all.forEach(o=>{if(!byV.has(o.v))byV.set(o.v,[]);byV.get(o.v).push(o)});
+  const vs=[...byV.values()].sort((a,b)=>near(a[0],b[0]));
+  const pref=vs[0][0].v;
+  const dates=vs.map(list=>list.map(o=>{const u=safeUrl(o.url);return `<li class="${o.v===pref?"pref":""}"><span class="wn">${dateLine(o)}${o.tm?` · ${esc(o.tm)}`:""}</span>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Tickets</a>`:"<span></span>"}<span class="wh">${esc(o.v)}, ${esc(o.city)}${km(o.city)<999?`<br><span class="km">${km(o.city)} km from The Hague</span>`:""}</span></li>`}).join("")).join("");
+  const q=encodeURIComponent(r.a+(r.c==="authors"?" author":r.c==="comedy"?" comedian":""));
+  const preview=["music","comedy","stage","candlelight","plays"].includes(r.c)?`<a class="btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent(r.a+(r.c==="comedy"?" stand up":r.c==="music"?" live":""))}" target="_blank" rel="noopener">Watch on YouTube</a>`:"";
+  const on=star.has(k), blocked=!!block[r.ak];
+  $("sheet").innerHTML=`<div class="panel" style="--c:${col}">
+    <div class="band"><button class="x" data-close aria-label="Close">${I.x}</button><h3>${esc(r.t)}</h3><div class="sub">${esc(cn)} · ${esc(r.lang)}</div></div>
+    ${r.note?`<div class="sec"><p style="margin:0">${esc(r.note)}</p></div>`:""}
+    <div class="sec"><h4>${all.length>1?`${all.length} dates, nearest to The Hague first`:"Date"}</h4><ul class="dl">${dates}</ul></div>
+    <div class="sec"><h4>Find out more</h4><div class="acts">${preview}<a class="btn" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Search the web</a><a class="btn" href="${esc(gcal(vs[0][0]))}" target="_blank" rel="noopener">Add to calendar</a></div></div>
+    <div class="acts2">
+      <button class="btn no" data-sheet="nope">${I.x}Skip</button>
+      <button class="btn ${blocked?"":"ghost"}" data-sheet="block">${blocked?"Hidden":"Not into "+esc(r.a.length>16?"them":r.a)}</button>
+      <button class="btn yes ${on?"on":""}" data-sheet="star">${I.star}${on?"Starred":"Star"}</button>
+    </div>
+  </div>`;
+  $("sheet").dataset.k=k;
+  $("sheet").hidden=false;
+  document.body.style.overflow="hidden";
+  $("sheet").querySelector("[data-close]").focus();
+}
+function closeSheet(){$("sheet").hidden=true;document.body.style.overflow="";}
+function sheetAct(type){
+  const k=$("sheet").dataset.k;
+  const r=upcoming().find(o=>o.k===k);if(!r)return closeSheet();
+  closeSheet();
+  if(sheetFromDeck&&state.view==="swipe"&&deckRows()[0]?.k===k){decide(type,r);return}
+  if(type==="star"){star.has(k)?star.delete(k):star.add(k);undo.push({type:"star",k})}
+  else if(type==="nope"){nope.add(k);undo.push({type:"nope",k});toast("Event skipped")}
+  else if(type==="block"){block[r.ak]=r.a;undo.push({type:"block",k,ak:r.ak,a:r.a});toast(`Hiding everything by ${r.a}`)}
+  persist();render();
+}
 let tt;
 function toast(msg){const t=$("toast");t.innerHTML=`<span>${esc(msg)}</span><button data-act="undo">Undo</button>`;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4000)}
 
@@ -343,7 +413,7 @@ function ticket(r){
   const [cn,col]=CATS[r.c], d=parse(dkey(r)), range=r.s!==r.e, endD=parse(r.e), u=safeUrl(r.url), on=star.has(r.k);
   return `<article class="tk" style="--c:${col}">
   <div class="stub"><span class="w">${WD[d.getDay()]}</span><span class="d">${d.getDate()}</span><span class="w">${MO[d.getMonth()]}</span>${range?`<span class="r">to ${endD.getDate()} ${MO[endD.getMonth()]}</span>`:""}</div>
-  <div class="bd"><h3>${esc(r.t)}</h3>
+  <div class="bd"><h3><button class="tlink" data-open="${esc(r.k)}">${esc(r.t)}</button></h3>
   <div class="meta">${esc(r.v)}, ${esc(r.city)}${r.tm?` · <span style="white-space:nowrap">${esc(r.tm)}</span>`:""}</div>
   ${r.note?`<div class="note">${esc(r.note)}</div>`:""}
   ${alsoHTML(r)}
@@ -393,6 +463,9 @@ function render(){
   m.innerHTML=html;
 }
 document.addEventListener("click",e=>{
+  if(e.target.id==="sheet"||e.target.closest("[data-close]")){closeSheet();return}
+  const sa=e.target.closest("[data-sheet]");if(sa){sheetAct(sa.dataset.sheet);return}
+  const op=e.target.closest("[data-open]");if(op){openSheet(op.dataset.open,state.view==="swipe");return}
   const a=e.target.closest("[data-act]");
   if(a){const r=deckRows()[0];const t=a.dataset.act;if(t==="undo"){$("toast").hidden=true;doUndo()}else decide(t,r);return}
   const tg=e.target.closest("[data-tog]");if(tg){const k=tg.dataset.tog;star.has(k)?star.delete(k):star.add(k);persist();render();return}
@@ -403,6 +476,7 @@ document.addEventListener("click",e=>{
   const c=e.target.closest("#cats .chip");if(c){state.cat=c.dataset.c;render()}
 });
 document.addEventListener("keydown",e=>{
+  if(!$("sheet").hidden){if(e.key==="Escape")closeSheet();return}
   if(state.view!=="swipe"||e.target.closest("input,select"))return;
   const r=deckRows()[0];
   if(e.key==="ArrowRight")decide("star",r);else if(e.key==="ArrowLeft")decide("nope",r);else if(e.key==="Backspace"||e.key==="z")doUndo();
