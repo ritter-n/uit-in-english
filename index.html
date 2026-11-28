@@ -137,6 +137,7 @@ body.sw .deck{margin-top:10px}
 body.sw .ctrl{margin-top:12px}
 .tlink{all:unset;cursor:pointer;font:inherit}
 .tlink:focus-visible{outline:3px solid var(--red2);outline-offset:2px}
+.kn{font-size:15px;font-weight:600}
 .more{display:inline-flex;align-items:center;gap:6px}
 .more svg{width:16px;height:16px}
 .sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:#0008}
@@ -248,7 +249,7 @@ function toRows(list){
   list.forEach(e=>{
     if(!e||!e.t||!CATS[e.c])return;
     const a=artistOf(e);
-    const base={t:e.t,c:e.c,tm:e.tm||"",v:e.v||"",city:e.city||"",lang:e.lang||"",note:e.note||"",url:e.url||"",a,ak:akey(a),k:gkey(e.t)};
+    const base={kn:e.kn||"",t:e.t,c:e.c,tm:e.tm||"",v:e.v||"",city:e.city||"",lang:e.lang||"",note:e.note||"",url:e.url||"",a,ak:akey(a),k:gkey(e.t)};
     if(Array.isArray(e.dates))e.dates.forEach(d=>out.push({...base,s:d,e:d}));
     else if(e.s)out.push({...base,s:e.s,e:e.e||e.s});
   });
@@ -294,6 +295,7 @@ const I={
 const alsoHTML=r=>r.also?`<details class="also"><summary>Also in ${r.also.length} other place${r.also.length>1?"s":""}</summary><ul>${r.also.map(o=>{const od=parse(o.s);const ou=safeUrl(o.url);const txt=`${esc(o.city)}, ${esc(o.v)} · ${od.getDate()} ${MO[od.getMonth()]}`;return `<li>${ou?`<a href="${esc(ou)}" target="_blank" rel="noopener">${txt}</a>`:txt}</li>`}).join("")}</ul></details>`:"";
 const dateLine=r=>{const d=parse(dkey(r));const e=parse(r.e);return r.s!==r.e?`${d.getDate()} ${MO[d.getMonth()]} to ${e.getDate()} ${MO[e.getMonth()]}`:`${WDL[d.getDay()]} ${d.getDate()} ${MOL[d.getMonth()]}`};
 
+const clipUrl=r=>"https://www.youtube.com/results?search_query="+encodeURIComponent(r.a+(r.c==="comedy"?" stand up":r.c==="music"?" live":""));
 // ---------- swipe ----------
 function cardHTML(r,back){
   const [cn,col]=CATS[r.c], d=parse(dkey(r)), u=safeUrl(r.url);
@@ -303,11 +305,12 @@ function cardHTML(r,back){
    <div class="body">
      <h3>${esc(r.t)}</h3>
      <div class="meta">${esc(r.v)}, ${esc(r.city)}</div>
+     ${r.kn?`<div class="kn">Known for: ${esc(r.kn)}</div>`:""}
      ${r.note?`<div class="note">${esc(r.note)}</div>`:""}
      ${alsoHTML(r)}
      <div class="grow"></div>
      <div class="tags"><span class="tag">${esc(cn)}</span><span class="tag">${esc(r.lang)}</span></div>
-     ${!back?`<div class="acts"><button class="btn more" data-open="${esc(r.k)}">${I.open}Details</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Tickets & info</a>`:""}</div>`:""}
+     ${!back?`<div class="acts">${r.c==="comedy"?`<a class="btn" href="${clipUrl(r)}" target="_blank" rel="noopener">Watch a clip</a>`:""}<button class="btn more" data-open="${esc(r.k)}">${I.open}Details</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Tickets & info</a>`:""}</div>`:""}
    </div>
    <span class="stamp yes">STAR</span><span class="stamp no">NOPE</span>
   </article>`;
@@ -380,6 +383,7 @@ function openSheet(k,fromDeck){
   const on=star.has(k), blocked=!!block[r.ak];
   $("sheet").innerHTML=`<div class="panel" style="--c:${col}">
     <div class="band"><button class="x" data-close aria-label="Close">${I.x}</button><h3>${esc(r.t)}</h3><div class="sub">${esc(cn)} · ${esc(r.lang)}</div></div>
+    ${r.kn?`<div class="sec"><p style="margin:0"><b>Known for:</b> ${esc(r.kn)}</p></div>`:""}
     ${r.note?`<div class="sec"><p style="margin:0">${esc(r.note)}</p></div>`:""}
     <div class="sec"><h4>${all.length>1?`${all.length} dates, nearest to The Hague first`:"Date"}</h4><ul class="dl">${dates}</ul></div>
     <div class="sec"><h4>Find out more</h4><div class="acts">${preview}<a class="btn" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Search the web</a><a class="btn" href="${esc(gcal(vs[0][0]))}" target="_blank" rel="noopener">Add to calendar</a></div></div>
@@ -415,6 +419,7 @@ function ticket(r){
   <div class="stub"><span class="w">${WD[d.getDay()]}</span><span class="d">${d.getDate()}</span><span class="w">${MO[d.getMonth()]}</span>${range?`<span class="r">to ${endD.getDate()} ${MO[endD.getMonth()]}</span>`:""}</div>
   <div class="bd"><h3><button class="tlink" data-open="${esc(r.k)}">${esc(r.t)}</button></h3>
   <div class="meta">${esc(r.v)}, ${esc(r.city)}${r.tm?` · <span style="white-space:nowrap">${esc(r.tm)}</span>`:""}</div>
+  ${r.kn?`<div class="kn">Known for: ${esc(r.kn)}</div>`:""}
   ${r.note?`<div class="note">${esc(r.note)}</div>`:""}
   ${alsoHTML(r)}
   <div class="tags"><span class="tag">${esc(cn)}</span><span class="tag">${esc(r.lang)}</span></div>
