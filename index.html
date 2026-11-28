@@ -161,6 +161,23 @@ body.sw .ctrl{margin-top:12px}
 .panel .acts2 .btn{justify-content:center}
 .panel .btn.yes{color:#16a34a;border-color:#16a34a}
 .panel .btn.no{color:var(--red2);border-color:var(--red2)}
+.card.ask{cursor:default;background:var(--ink);color:var(--bg);border-color:var(--ink);place-content:center;grid-template-rows:auto;padding:28px 24px;text-align:center;gap:14px;display:grid}
+.card.ask .q{font-size:14px;opacity:.75}
+.card.ask h3{font:800 clamp(30px,8vw,40px)/1.05 "Big Shoulders Display",Impact,sans-serif;margin:0}
+.card.ask .why{font-size:14px;opacity:.75}
+.card.ask .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.card.ask .btn{justify-content:center;min-height:48px;font-size:16px}
+.card.ask .btn.y{background:#16a34a;border-color:#16a34a;color:#fff}
+.card.ask .btn.n{background:transparent;border-color:var(--bg);color:var(--bg)}
+.card.ask .later{background:none;border:0;color:inherit;opacity:.7;text-decoration:underline;font:500 14px Inter,sans-serif;cursor:pointer;min-height:40px}
+.pick{font-size:13px;color:var(--mute)}
+.ord{border:0;background:none;color:var(--mute);font:600 14px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:36px;padding:0 4px}
+.ord[aria-pressed=true]{color:var(--ink);text-decoration:none}
+.pref{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 8px}
+.pref .bar2{flex:none;width:70px;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.pref .bar2 i{display:block;height:100%}
+.pref .bb{display:flex;gap:6px;flex:none}
+.pref .bb button{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;min-height:34px;padding:0 10px;font:600 13px Inter,sans-serif;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.card{transition:none!important}.panel{animation:none}}
 </style>
 </head>
@@ -176,7 +193,7 @@ body.sw .ctrl{margin-top:12px}
     <button id="t-swipe" data-v="swipe" aria-pressed="true">Swipe</button>
     <button id="t-all" data-v="all" aria-pressed="false">List</button>
     <button id="t-star" data-v="star" aria-pressed="false">Starred</button>
-    <button id="t-hidden" data-v="hidden" aria-pressed="false">Hidden</button>
+    <button id="t-hidden" data-v="hidden" aria-pressed="false">You</button>
   </div>
   <div class="row" id="filters">
     <input id="q" type="search" placeholder="Search artist, venue, city…" autocomplete="off">
@@ -239,6 +256,64 @@ let star=new Set(store.get("uit.star",[])), nope=new Set(store.get("uit.nope",[]
 const persist=()=>{store.set("uit.star",[...star]);store.set("uit.nope",[...nope]);store.set("uit.block",block)};
 const undo=[];
 
+// ---------- learning loop (on this phone only) ----------
+// Online logistic regression over simple features. Star = 1, skip/hide = 0.
+let M=Object.assign({w:{},n:{},b:0,conf:{},asked:{},dec:0,lastAsk:0,order:"you",snooze:0},store.get("uit.model",{}));
+const saveM=()=>store.set("uit.model",M);
+const isWE=s=>{const d=parse(s).getDay();return d===0||d===5||d===6};
+function feats(r){
+  const f=["c:"+r.c,"city:"+r.city,"v:"+r.v];
+  const k=km(r.city);f.push("d:"+(k<=25?"near":k<=60?"mid":"far"));
+  if(r.s===r.e)f.push("wk:"+(isWE(r.s)?"we":"wd"));
+  return f;
+}
+const sig=z=>1/(1+Math.exp(-z));
+const score=r=>sig(M.b+feats(r).reduce((z,f)=>z+(M.w[f]||0)+1.5*(M.conf[f]||0),0));
+function learn(r,y,strength){
+  const p=score(r),err=(y-p)*(strength||1),lr=0.5;
+  feats(r).forEach(f=>{M.w[f]=(M.w[f]||0)+lr*err;M.n[f]=(M.n[f]||0)+1});
+  M.b+=0.1*lr*err;M.dec++;saveM();
+}
+function phrase(f,pos){
+  const [t,...rest]=f.split(":"),v=rest.join(":");
+  if(t==="c"){const n=CATS[v]?CATS[v][0]:v;return pos?`You like ${n.toLowerCase()}`:`${n} isn't really your thing`}
+  if(t==="city")return v==="The Hague"?(pos?"You love events in The Hague itself":"You'd rather go out outside The Hague"):(pos?`You're happy to go to ${v}`:`You'd rather not travel to ${v}`);
+  if(t==="v")return pos?`You like shows at ${v}`:`${v} isn't your kind of venue`;
+  if(t==="d")return v==="near"?(pos?"You prefer things close to home (within 25 km)":"You don't mind travelling further"):v==="far"?(pos?"You'll travel more than an hour for the right event":"More than an hour away is too far"):(pos?"Up to an hour away is fine for you":"Around an hour away puts you off");
+  if(t==="wk")return v==="we"?(pos?"You prefer weekend events (Fri to Sun)":"You'd rather go out on weekdays"):(pos?"You're happy going out on weekdays":"Weekday evenings don't work for you");
+  return "";
+}
+function nextStatement(){
+  if(M.dec<6||M.dec-M.lastAsk<6||M.dec<M.snooze)return null;
+  const c=Object.keys(M.w).filter(f=>!M.conf[f]&&(M.n[f]||0)>=3&&Math.abs(M.w[f])>=0.8&&!(M.asked[f]!=null&&M.dec-M.asked[f]<25)&&!f.startsWith("v:")||(f.startsWith("v:")&&!M.conf[f]&&(M.n[f]||0)>=4&&Math.abs(M.w[f])>=1.2&&M.asked[f]==null));
+  c.sort((a,b)=>Math.abs(M.w[b])-Math.abs(M.w[a]));
+  return c[0]||null;
+}
+function answer(f,a){
+  const s=Math.sign(M.w[f]||0)||1;
+  if(a==="yes")M.conf[f]=s;
+  else if(a==="no"){M.w[f]=0;M.asked[f]=M.dec}
+  else{M.asked[f]=M.dec;M.snooze=M.dec+4}
+  M.lastAsk=M.dec;saveM();render();
+}
+// "For you": ranked by learnt score, with every 5th card the soonest unseen event so it keeps exploring
+function orderDeck(rows){
+  if(M.order!=="you"||M.dec<5)return rows;
+  const byDate=rows, ranked=[...rows].sort((a,b)=>score(b)-score(a)||dkey(a).localeCompare(dkey(b)));
+  const used=new Set(),out=[];let i=0,j=0;
+  while(out.length<rows.length){
+    const src=(out.length%5===4)?byDate:ranked;let k=src===byDate?j:i;
+    while(k<src.length&&used.has(src[k].k))k++;
+    if(k>=src.length){const rest=(src===byDate?ranked:byDate).find(r=>!used.has(r.k));if(!rest)break;used.add(rest.k);out.push(rest);continue}
+    used.add(src[k].k);out.push(src[k]);if(src===byDate)j=k+1;else i=k+1;
+  }
+  return out;
+}
+const why=r=>{const fs=feats(r).map(f=>[f,(M.w[f]||0)+1.5*(M.conf[f]||0)]).filter(x=>x[1]>0.5).sort((a,b)=>b[1]-a[1]).slice(0,2);
+  if(!fs.length||M.order!=="you"||M.dec<5)return"";
+  const lab=f=>{const[t,...v]=f.split(":");const x=v.join(":");return t==="c"?CATS[x][0].toLowerCase():t==="city"?x:t==="v"?x:t==="d"?(x==="near"?"close to home":x==="mid"?"within an hour":"worth the trip"):x==="we"?"weekend":"weekday"};
+  return `Picked for you: ${fs.map(x=>lab(x[0])).join(", ")}`};
+
 let ROWS=[],WEEKLY=[],UPDATED="";
 const state={view:store.get("uit.view","swipe"),cat:"",city:"",venue:"",when:"all",q:""};
 const $=id=>document.getElementById(id);
@@ -269,7 +344,7 @@ function shows(rows){
   sortRows(group(rows)).forEach(r=>{if(seen.has(r.k))return;seen.add(r.k);out.push(r)});
   return out;
 }
-const deckRows=()=>shows(upcoming().filter(r=>passes(r)&&!star.has(r.k)&&!nope.has(r.k)&&!isBlocked(r)));
+const deckRows=()=>orderDeck(shows(upcoming().filter(r=>passes(r)&&!star.has(r.k)&&!nope.has(r.k)&&!isBlocked(r))));
 
 function setup(){
   const cities=[...new Set(ROWS.map(r=>r.city))].sort((a,b)=>km(a)-km(b)||a.localeCompare(b));
@@ -303,6 +378,7 @@ function cardHTML(r,back){
    <div class="body">
      <h3>${esc(r.t)}</h3>
      <div class="meta">${esc(r.v)}, ${esc(r.city)}</div>
+     ${!back&&why(r)?`<div class="pick">${esc(why(r))}</div>`:""}
      ${r.note?`<div class="note">${esc(r.note)}</div>`:""}
      ${alsoHTML(r)}
      <div class="grow"></div>
@@ -316,6 +392,15 @@ function swipeHTML(){
   const deck=deckRows();
   if(!deck.length)return `<div class="done"><b>All caught up</b>${ROWS.length?"No more events match these filters. Check Starred, change the filters, or come back after Sunday's update.":""}</div>${undo.length?`<div class="ctrl"><button class="round small" data-act="undo" aria-label="Undo">${I.undo}</button></div>`:""}`;
   const top=deck[0];
+  const st=nextStatement();
+  const order=`<div class="left">Order: <button class="ord" data-ord="you" aria-pressed="${M.order==="you"}">For you</button> · <button class="ord" data-ord="date" aria-pressed="${M.order!=="you"}">By date</button>${M.dec<5&&M.order==="you"?" (learns after 5 swipes)":""}</div>`;
+  if(st)return `<div class="deck" id="deck"><article class="card ask" data-f="${esc(st)}">
+     <div class="q">Checking what I've learnt from your ${M.dec} swipes</div>
+     <h3>${esc(phrase(st,M.w[st]>0))}?</h3>
+     <div class="why">Your answer weighs more than any single swipe.</div>
+     <div class="row2"><button class="btn n" data-ans="no">No</button><button class="btn y" data-ans="yes">Yes, that's right</button></div>
+     <button class="later" data-ans="later">Not sure, ask later</button>
+   </article></div>${order}`;
   return `<div class="deck" id="deck">${deck[1]?cardHTML(deck[1],true):""}${cardHTML(top,false)}</div>
   <div class="ctrl">
     <button class="round small" data-act="undo" aria-label="Undo" ${undo.length?"":"disabled"}>${I.undo}</button>
@@ -323,16 +408,18 @@ function swipeHTML(){
     <button class="round yes" data-act="star" aria-label="Star">${I.star}</button>
   </div>
   <button class="blockbtn" data-act="block">Not into ${esc(top.a)}</button>
-  <div class="left">${deck.length} to go · right to star, left to skip, tap for details</div>`;
+  <div class="left">${deck.length} to go · right to star, left to skip, tap for details</div>${order}`;
 }
 function decide(type,r,fly){
   if(!r)return;
   const card=document.querySelector(".card:not(.back)");
   const commit=()=>{
+    const snap=JSON.stringify(M);
+    learn(r,type==="star"?1:0,type==="block"?2:1);
     if(type==="star")star.add(r.k);
     else if(type==="nope")nope.add(r.k);
     else if(type==="block")block[r.ak]=r.a;
-    undo.push({type,k:r.k,ak:r.ak,a:r.a});
+    undo.push({type,k:r.k,ak:r.ak,a:r.a,snap});
     persist();render();
     if(type==="block")toast(`Hiding everything by ${r.a}`);
   };
@@ -348,10 +435,11 @@ function decide(type,r,fly){
 function doUndo(){
   const u=undo.pop();if(!u)return;
   if(u.type==="star")star.delete(u.k);else if(u.type==="nope")nope.delete(u.k);else if(u.type==="block")delete block[u.ak];
+  if(u.snap){M=JSON.parse(u.snap);saveM()}
   persist();render();
 }
 function bindDrag(){
-  const card=document.querySelector(".card:not(.back)");if(!card)return;
+  const card=document.querySelector(".card:not(.back)");if(!card||card.classList.contains("ask"))return;
   let sx=0,sy=0,dx=0,dy=0,down=false;
   const yes=card.querySelector(".stamp.yes"),no=card.querySelector(".stamp.no");
   card.addEventListener("pointerdown",e=>{if(e.target.closest("a,button,summary,details"))return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;card.setPointerCapture(e.pointerId);card.style.transition="none"});
@@ -400,9 +488,10 @@ function sheetAct(type){
   const r=upcoming().find(o=>o.k===k);if(!r)return closeSheet();
   closeSheet();
   if(sheetFromDeck&&state.view==="swipe"&&deckRows()[0]?.k===k){decide(type,r);return}
-  if(type==="star"){star.has(k)?star.delete(k):star.add(k);undo.push({type:"star",k})}
-  else if(type==="nope"){nope.add(k);undo.push({type:"nope",k});toast("Event skipped")}
-  else if(type==="block"){block[r.ak]=r.a;undo.push({type:"block",k,ak:r.ak,a:r.a});toast(`Hiding everything by ${r.a}`)}
+  const snap=JSON.stringify(M);
+  if(type==="star"){if(star.has(k))star.delete(k);else{star.add(k);learn(r,1)}undo.push({type:"star",k,snap})}
+  else if(type==="nope"){nope.add(k);learn(r,0);undo.push({type:"nope",k,snap});toast("Event skipped")}
+  else if(type==="block"){block[r.ak]=r.a;learn(r,0,2);undo.push({type:"block",k,ak:r.ak,a:r.a,snap});toast(`Hiding everything by ${r.a}`)}
   persist();render();
 }
 let tt;
@@ -436,7 +525,15 @@ function weeklyHTML(){
 function hiddenHTML(){
   const bl=Object.entries(block).sort((a,b)=>a[1].localeCompare(b[1]));
   const dis=shows(upcoming().filter(r=>nope.has(r.k)));
-  return `<h2>Not interested in</h2>
+  const conf=Object.entries(M.conf).filter(([f,s])=>s);
+  const lean=Object.keys(M.w).filter(f=>!M.conf[f]&&(M.n[f]||0)>=2&&Math.abs(M.w[f])>=0.4).sort((a,b)=>Math.abs(M.w[b])-Math.abs(M.w[a])).slice(0,8);
+  const meter=f=>{const v=Math.max(-1,Math.min(1,(M.w[f]||0)/2));return `<span class="bar2"><i style="width:${Math.abs(v)*100}%;background:${v>=0?"#16a34a":"var(--red)"};margin-left:${v>=0?0:0}"></i></span>`};
+  return `<h2>What I've learnt</h2>
+  ${M.dec?`<p class="hint">From ${M.dec} decision${M.dec>1?"s":""} on this phone. Starring, skipping and hiding all count.</p>`:`<p class="hint">Nothing yet. Swipe a few cards and I'll start guessing what you like, then check with you.</p>`}
+  ${conf.length?`<h4 class="hint" style="margin:12px 0 6px">Confirmed by you</h4>`+conf.map(([f,s])=>`<div class="pref"><span>${esc(phrase(f,s>0))}</span><span class="bb"><button data-pf="drop" data-f2="${esc(f)}">Remove</button></span></div>`).join(""):""}
+  ${lean.length?`<h4 class="hint" style="margin:12px 0 6px">Guesses, not confirmed yet</h4>`+lean.map(f=>`<div class="pref" data-f="${esc(f)}"><span>${esc(phrase(f,M.w[f]>0))}</span>${meter(f)}<span class="bb"><button data-pf="no" data-f2="${esc(f)}">No</button><button data-pf="yes" data-f2="${esc(f)}">Yes</button></span></div>`).join(""):""}
+  ${M.dec?`<button class="btn ghost" data-reset="0" style="margin-top:6px">Reset what I've learnt</button>`:""}
+  <h2>Not interested in</h2>
   ${bl.length?`<div class="chiprow">${bl.map(([k,a])=>`<span class="bchip">${esc(a)}<button data-unblock="${esc(k)}">Show again</button></span>`).join("")}</div>`:`<p class="hint">Nobody yet. On a swipe card, tap "Not into …" to hide everything by that artist, now and in future updates.</p>`}
   <h2>Skipped events</h2>
   ${dis.length?dis.map(r=>`<div class="bchip" style="border-radius:12px;display:flex;justify-content:space-between;margin:0 0 8px"><span>${esc(r.t)} · ${esc(r.city)} · ${dateLine(r)}</span><button data-restore="${esc(r.k)}">Restore</button></div>`).join(""):`<p class="hint">Nothing skipped.</p>`}
@@ -466,10 +563,14 @@ document.addEventListener("click",e=>{
   if(e.target.id==="sheet"||e.target.closest("[data-close]")){closeSheet();return}
   const sa=e.target.closest("[data-sheet]");if(sa){sheetAct(sa.dataset.sheet);return}
   const op=e.target.closest("[data-open]");if(op){openSheet(op.dataset.open,state.view==="swipe");return}
+  const an=e.target.closest("[data-ans]");if(an){answer(an.closest("[data-f]").dataset.f,an.dataset.ans);return}
+  const od=e.target.closest("[data-ord]");if(od){M.order=od.dataset.ord;saveM();render();return}
+  const pf=e.target.closest("[data-pf]");if(pf){const f=pf.dataset.f2,a=pf.dataset.pf;if(a==="drop"){delete M.conf[f];M.w[f]=0;M.asked[f]=M.dec}else{answer(f,a);return}saveM();render();return}
+  const rs2=e.target.closest("[data-reset]");if(rs2){if(rs2.dataset.reset==="1"){M={w:{},n:{},b:0,conf:{},asked:{},dec:0,lastAsk:0,order:M.order,snooze:0};saveM();render();toast("Learning reset")}else{rs2.dataset.reset="1";rs2.textContent="Tap again to reset"}return}
   const a=e.target.closest("[data-act]");
   if(a){const r=deckRows()[0];const t=a.dataset.act;if(t==="undo"){$("toast").hidden=true;doUndo()}else decide(t,r);return}
-  const tg=e.target.closest("[data-tog]");if(tg){const k=tg.dataset.tog;star.has(k)?star.delete(k):star.add(k);persist();render();return}
-  const hd=e.target.closest("[data-hide]");if(hd){const k=hd.dataset.hide;nope.add(k);undo.push({type:"nope",k});persist();render();toast("Event hidden");return}
+  const tg=e.target.closest("[data-tog]");if(tg){const k=tg.dataset.tog;if(star.has(k))star.delete(k);else{star.add(k);const r=upcoming().find(o=>o.k===k);if(r)learn(r,1)}persist();render();return}
+  const hd=e.target.closest("[data-hide]");if(hd){const k=hd.dataset.hide;const snap=JSON.stringify(M);const r=upcoming().find(o=>o.k===k);if(r)learn(r,0);nope.add(k);undo.push({type:"nope",k,snap});persist();render();toast("Event hidden");return}
   const ub=e.target.closest("[data-unblock]");if(ub){delete block[ub.dataset.unblock];persist();render();return}
   const rs=e.target.closest("[data-restore]");if(rs){nope.delete(rs.dataset.restore);persist();render();return}
   const t=e.target.closest(".tabs button");if(t){state.view=t.dataset.v;store.set("uit.view",state.view);render();return}
@@ -478,6 +579,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{
   if(!$("sheet").hidden){if(e.key==="Escape")closeSheet();return}
   if(state.view!=="swipe"||e.target.closest("input,select"))return;
+  if(nextStatement())return;
   const r=deckRows()[0];
   if(e.key==="ArrowRight")decide("star",r);else if(e.key==="ArrowLeft")decide("nope",r);else if(e.key==="Backspace"||e.key==="z")doUndo();
 });
