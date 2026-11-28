@@ -310,7 +310,7 @@ function cardHTML(r,back){
      ${alsoHTML(r)}
      <div class="grow"></div>
      <div class="tags"><span class="tag">${esc(cn)}</span><span class="tag">${esc(r.lang)}</span></div>
-     ${!back?`<div class="acts">${r.c==="comedy"?`<a class="btn" href="${clipUrl(r)}" target="_blank" rel="noopener">Watch a clip</a>`:""}<button class="btn more" data-open="${esc(r.k)}">${I.open}Details</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Tickets & info</a>`:""}</div>`:""}
+     ${!back?`<div class="acts"><button class="btn more" data-open="${esc(r.k)}">${I.open}Details</button>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Tickets & info</a>`:""}</div>`:""}
    </div>
    <span class="stamp yes">STAR</span><span class="stamp no">NOPE</span>
   </article>`;
